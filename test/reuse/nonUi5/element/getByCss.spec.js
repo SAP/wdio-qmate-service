@@ -1,14 +1,12 @@
 "use strict";
-const {
-  handleCookiesConsent
-} = require("../../../helper/utils");
+const { BASE_URL } = require("../../../../src/reuse/constants.ts");
+const { handleCookiesConsent } = require("../../../helper/utils");
 
 describe("element - getByCss + expectToBeVisible", function () {
-
   let downloadBtn;
 
   it("Preparation", async function () {
-    await common.navigation.navigateToUrl("https://sapui5.hana.ondemand.com/");
+    await common.navigation.navigateToUrl(`${BASE_URL}/`);
     await handleCookiesConsent();
   });
 
@@ -24,15 +22,15 @@ describe("element - getByCss + expectToBeVisible", function () {
 describe("element - getByCss outside of viewpoint", function () {
   let comboBoxElement;
   it("Preparation", async function () {
-    await common.navigation.navigateToUrl("https://sapui5.hana.ondemand.com/#/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBox");
+    await common.navigation.navigateToUrl(`${BASE_URL}/#/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBox`);
     await util.browser.refresh(); // Need a refresh here as sapui5.hana.ondemand.com doesn't work correctly from time to time
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
 
     const selectorForDropdownList = {
-      "elementProperties": {
-        "viewName": "sap.m.sample.MultiComboBox.view.MultiComboBox",
-        "metadata": "sap.m.MultiComboBox"
+      elementProperties: {
+        viewName: "sap.m.sample.MultiComboBox.view.MultiComboBox",
+        metadata: "sap.m.MultiComboBox"
       }
     };
 
@@ -53,14 +51,12 @@ describe("element - getByCss outside of viewpoint", function () {
 });
 
 describe("element - getByCss and catch error", function () {
-
   it("Preparation", async function () {
-    await common.navigation.navigateToUrl("https://sapui5.hana.ondemand.com/");
+    await common.navigation.navigateToUrl(`${BASE_URL}/`);
     await handleCookiesConsent();
   });
 
   it("Execution & Verification", async function () {
-    await expect(nonUi5.element.getByCss("[id='sdk--readMoreButton-BDI-content']"))
-      .rejects.toThrow("Function 'getByCss' failed");
+    await expect(nonUi5.element.getByCss("[id='sdk--readMoreButton-BDI-content']")).rejects.toThrow("Function 'getByCss' failed");
   });
 });

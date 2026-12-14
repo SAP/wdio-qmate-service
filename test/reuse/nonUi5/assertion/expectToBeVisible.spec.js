@@ -1,4 +1,5 @@
 "use strict";
+const { BASE_URL } = require("../../../../src/reuse/constants.ts");
 const { handleCookiesConsent } = require("../../../helper/utils");
 
 describe("assertion - expectToBeVisible", function () {
@@ -19,7 +20,7 @@ describe("assertion - expectToBeVisible", function () {
 
 describe("assertion - expectToBeVisible - element out of viewport", function () {
   it("Preparation", async function () {
-    await common.navigation.navigateToUrl("https://sapui5.hana.ondemand.com/#/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBox");
+    await common.navigation.navigateToUrl(`${BASE_URL}/#/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBox`);
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
   });
@@ -28,8 +29,8 @@ describe("assertion - expectToBeVisible - element out of viewport", function () 
     const selectorForDropdownList = {
       elementProperties: {
         viewName: "sap.m.sample.MultiComboBox.view.MultiComboBox",
-        metadata: "sap.m.MultiComboBox",
-      },
+        metadata: "sap.m.MultiComboBox"
+      }
     };
     await ui5.userInteraction.clickSelectArrow(selectorForDropdownList);
   });

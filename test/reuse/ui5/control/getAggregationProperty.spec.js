@@ -1,4 +1,5 @@
 "use strict";
+const { BASE_URL } = require("../../../../src/reuse/constants.ts");
 const { handleCookiesConsent } = require("../../../helper/utils");
 
 describe("getAggregationProperty - check tooltip property is 'Open category Accessories'", async () => {
@@ -10,21 +11,23 @@ describe("getAggregationProperty - check tooltip property is 'Open category Acce
 
   it("Execution", async () => {
     const selector = {
-      "elementProperties": {
-        "metadata": "sap.m.StandardListItem",
-        "mProperties": {
-          "viewId": "container-cart---app",
-          "title": [{
-            "path": "CategoryName"
-          }],
-          "bindingContextPath": "/ProductCategories*"
+      elementProperties: {
+        metadata: "sap.m.StandardListItem",
+        mProperties: {
+          viewId: "container-cart---app",
+          title: [
+            {
+              path: "CategoryName"
+            }
+          ],
+          bindingContextPath: "/ProductCategories*"
         }
       }
     };
     val = await ui5.control.getAggregationProperty(selector, "tooltip");
     const elem = await ui5.element.getDisplayed(selector);
     valElem = await ui5.control.getAggregationProperty(elem, "tooltip");
-    valSelOptions = await ui5.control.getAggregationProperty({selector: selector, index: 0, timeout: 30000}, "tooltip");
+    valSelOptions = await ui5.control.getAggregationProperty({ selector: selector, index: 0, timeout: 30000 }, "tooltip");
   });
 
   it("Verification", () => {
@@ -38,7 +41,7 @@ describe("getAggregationProperty - columns of table", async () => {
   let val;
   const expectedColumns = ["Product", "Supplier", "Dimensions", "Weight", "Price"];
   it("Preparation", async () => {
-    const url = "https://sapui5.hana.ondemand.com/#/entity/sap.m.Table/sample/sap.m.sample.Table";
+    const url = `${BASE_URL}/#/entity/sap.m.Table/sample/sap.m.sample.Table`;
     await common.navigation.navigateToUrl(url);
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
@@ -46,13 +49,13 @@ describe("getAggregationProperty - columns of table", async () => {
 
   it("Execution", async () => {
     const selector = {
-      "elementProperties": {
-        "viewName": "sap.m.sample.Table.Table",
-        "metadata": "sap.m.Table"
+      elementProperties: {
+        viewName: "sap.m.sample.Table.Table",
+        metadata: "sap.m.Table"
       }
     };
     val = await ui5.control.getAggregationProperty(selector, "columns");
-    val = val.map(item => item.mAggregations.header.mProperties.text);
+    val = val.map((item) => item.mAggregations.header.mProperties.text);
   });
 
   it("Verification", () => {
@@ -64,7 +67,7 @@ describe("getAggregationProperty - items in list", async () => {
   let val;
   const expectedItems = ["ITelO Vault", "Notebook Basic 15", "Notebook Basic 17", "Notebook Basic 18", "Notebook Basic 19"];
   it("Preparation", async () => {
-    const url = "https://sapui5.hana.ondemand.com/#/entity/sap.m.Select/sample/sap.m.sample.Select";
+    const url = `${BASE_URL}/#/entity/sap.m.Select/sample/sap.m.sample.Select`;
     await common.navigation.navigateToUrl(url);
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
@@ -72,16 +75,18 @@ describe("getAggregationProperty - items in list", async () => {
 
   it("Execution", async () => {
     const selector = {
-      "elementProperties": {
-        "viewName": "sap.m.sample.Select.Page",
-        "metadata": "sap.m.Select",
-        "items": [{
-          "path": "/ProductCollection2"
-        }]
+      elementProperties: {
+        viewName: "sap.m.sample.Select.Page",
+        metadata: "sap.m.Select",
+        items: [
+          {
+            path: "/ProductCollection2"
+          }
+        ]
       }
     };
     val = await ui5.control.getAggregationProperty(selector, "items");
-    val = val.map(item => item.mProperties.text);
+    val = val.map((item) => item.mProperties.text);
   });
 
   it("Verification", () => {

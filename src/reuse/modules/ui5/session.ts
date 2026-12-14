@@ -2,6 +2,7 @@
 
 import { VerboseLoggerFactory, InactiveLogger, ActiveLogger } from "../../helper/verboseLogger";
 import ErrorHandler from "../../helper/errorHandler";
+import { GLOBAL_DEFAULT_WAIT_INTERVAL, GLOBAL_DEFAULT_WAIT_TIMEOUT } from "../constants";
 
 /**
  * @class session
@@ -23,7 +24,7 @@ export class Session {
    * @example await ui5.session.login("PURCHASER");
    * @example await ui5.session.login("JOHN_DOE", "abc123!", true);
    */
-  async login(username: string, password?: string, verify = false, timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || 30000) {
+  async login(username: string, password?: string, verify = false, timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || GLOBAL_DEFAULT_WAIT_TIMEOUT) {
     const vl = this.vlf.initLog(this.login);
 
     if (browser.config && browser.config.params && browser.config.params.auth && browser.config.params.auth.formType === "skip") {
@@ -40,7 +41,7 @@ export class Session {
         const fioriForm = new Promise<void>(async (res, rej) => {
           try {
             const fioriFormId = ui5.authenticators.fioriForm.formId;
-            const elem = await nonUi5.element.getByCss(fioriFormId, 0, 7500);
+            const elem = await nonUi5.element.getByCss(fioriFormId, 0, 500);
             await nonUi5.element.isVisible(elem);
             authenticator = ui5.authenticators.fioriForm;
             messageSelector = ui5.authenticators.fioriForm.messageSelector;
@@ -53,7 +54,7 @@ export class Session {
         const sapCloudForm = new Promise<void>(async (res, rej) => {
           try {
             const sapCloudFormId = ui5.authenticators.sapCloudForm.formId;
-            const elem = await nonUi5.element.getByCss(sapCloudFormId, 0, 7500);
+            const elem = await nonUi5.element.getByCss(sapCloudFormId, 0, 500);
             await nonUi5.element.isVisible(elem);
             authenticator = ui5.authenticators.sapCloudForm;
             messageSelector = ui5.authenticators.sapCloudForm.messageSelector;
@@ -193,7 +194,7 @@ export class Session {
       if (browser.config.params && browser.config.params.auth && browser.config.params.auth.username && browser.config.params.auth.password) {
         username = browser.config.params.auth.username;
         password = browser.config.params.auth.password;
-      
+
         util.console.info("Login credentials will be taken from config.");
       } else if (!username && !password) {
         this.ErrorHandler.logException(new Error("Username or password is missing. Check your parameters or config file."));
@@ -230,9 +231,35 @@ export class Session {
       return await browser.reloadSession(); // Clean cache
     }
 
-    await ui5.navigationBar.clickUserIcon();
-    await this._clickSignOut();
-    await ui5.confirmationDialog.clickOk();
+    // Poll this flow to avoid fails due accidental popups closing
+    const actionTimeout = 5000; // <- keep this timeout minimal 5 sec
+    let lastError;
+
+    try {
+      await browser.waitUntil(
+        async () => {
+          try {
+            vl.log("Clicking on User Icon...");
+            await ui5.navigationBar.clickUserIcon(actionTimeout);
+
+            vl.log("Clicking Sign Out button...");
+            // Wait a little for a popup to stabilize (prevents instant closing)
+            await util.browser.sleep(200);
+            await this._clickSignOut(actionTimeout);
+
+            vl.log("Clicking OK to confirm logout...");
+            await ui5.confirmationDialog.clickOk(actionTimeout);
+
+            return true;
+          } catch (e) {
+            return ((lastError = e), false);
+          }
+        },
+        { timeout: GLOBAL_DEFAULT_WAIT_TIMEOUT, timeoutMsg: `Logout flow did not complete in ${GLOBAL_DEFAULT_WAIT_TIMEOUT / 1000}s` }
+      );
+    } catch (e) {
+      this.ErrorHandler.logException(lastError ?? e);
+    }
 
     if (verify) {
       await ui5.session.expectLogoutText();
@@ -270,14 +297,52 @@ export class Session {
   /**
    * @function expectLogoutText
    * @memberOf ui5.session
-   * @description Expects the logout text after logout to be "You have been logged off.
+   * @description Expects the logout text after logout. Waits for "You have been logged off." in S4 systems or "Goodbye" in BTP systems.
    * This is essential for chaining scripts, so that no static browser sleep in the spec itself is required anymore.
+   * @param {Number} [timeout=30000] - The timeout in ms (default: 30000ms or QMATE_CUSTOM_TIMEOUT env var).
    * @example await ui5.session.expectLogoutText();
+   * @example await ui5.session.expectLogoutText(60000);
    */
-  async expectLogoutText() {
+  async expectLogoutText(timeout = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || GLOBAL_DEFAULT_WAIT_TIMEOUT) {
     const vl = this.vlf.initLog(this.expectLogoutText);
-    const elem = await nonUi5.element.getById("msgText");
-    await nonUi5.assertion.expectToBeVisible(elem);
+    const iterationTimeout = Math.min(timeout, 3000);
+
+    async function expectS4LogoutText() {
+      await nonUi5.assertion.expectToBeVisible("#msgText", iterationTimeout);
+    }
+
+    async function expectBtpLogoutText() {
+      const logoutTextSelector = {
+        elementProperties: {
+          metadata: "sap.m.Title",
+          text: "Goodbye",
+          viewName: "sap.cf.pages.logoff.view.logoff"
+        }
+      };
+      await ui5.assertion.expectToBeVisible(logoutTextSelector, 0, iterationTimeout);
+    }
+
+    async function expectAdminCenterLogoutText() {
+      const logoutTextSelector = "//h2[@id='header'][contains(text(), 'Goodbye')]";
+      await nonUi5.assertion.expectToBeVisible(logoutTextSelector, iterationTimeout);
+    }
+
+    await browser.waitUntil(
+      async () => {
+        try {
+          await Promise.any([expectS4LogoutText(), expectBtpLogoutText(), expectAdminCenterLogoutText()]);
+          return true;
+        } catch (error) {
+          // Ignore error and continue to next promise
+          return false;
+        }
+      },
+      {
+        timeout: timeout,
+        timeoutMsg: `Logout text not visible in ${+timeout / 1000}s`,
+        interval: GLOBAL_DEFAULT_WAIT_INTERVAL
+      }
+    );
   }
 
   // =================================== HELPER ===================================
@@ -293,14 +358,10 @@ export class Session {
           usernameField = await $(authenticator.usernameFieldSelector);
           passwordField = await $(authenticator.passwordFieldSelector);
           logonField = await $(authenticator.logonButtonSelector);
-          return (
-            (await usernameField.isDisplayedInViewport()) &&
-            (await passwordField.isDisplayedInViewport()) &&
-            (await logonField.isDisplayedInViewport())
-          );
+          return (await usernameField.isDisplayedInViewport()) && (await passwordField.isDisplayedInViewport()) && (await logonField.isDisplayedInViewport());
         },
         {
-          timeout: 30000,
+          timeout: GLOBAL_DEFAULT_WAIT_TIMEOUT,
           timeoutMsg: "Login failed: Login page with the given authenticator not present."
         }
       );
@@ -334,12 +395,9 @@ export class Session {
     }
   }
 
-  private async _clickSignOut() {
+  private async _clickSignOut(timeout = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || GLOBAL_DEFAULT_WAIT_TIMEOUT) {
     const vl = this.vlf.initLog(this._clickSignOut);
-    
-    // attempt clicking both old and new logout buttons
-    await Promise.any([scrollAndClickLogoutOld(), scrollAndClickLogoutNew()]);
- 
+
     async function scrollAndClickLogoutOld() {
       const selector = {
         elementProperties: {
@@ -349,16 +407,22 @@ export class Session {
           }
         }
       };
-      await ui5.userInteraction.scrollToElement(selector, 0, "end");
-      await ui5.userInteraction.click(selector);
+      await ui5.userInteraction.scrollToElement(selector, 0, "end", timeout);
+      await ui5.userInteraction.click(selector, 0, timeout);
     }
 
     async function scrollAndClickLogoutNew() {
       // TODO: to remove '>>>' after support for v9 is implemented (v9 supports shadow root without '>>>')
       const selector = ">>>.ui5-user-menu-sign-out-btn";
-      await nonUi5.userInteraction.scrollToElement(selector, "end");
-      await nonUi5.userInteraction.click(selector);
+      await nonUi5.userInteraction.scrollToElement(selector, "end", timeout);
+      await nonUi5.userInteraction.click(selector, timeout);
     }
+
+    // attempt clicking both old and new logout buttons
+    await Promise.any([scrollAndClickLogoutOld(), scrollAndClickLogoutNew()]).catch((e) => {
+      const reasons = (e as AggregateError).errors.map((err: Error) => err.message).join(", ");
+      throw new Error(`Could not click Sign out button in ${+timeout / 1000}s: ${reasons}`);
+    });
   }
 
   private async _checkForErrors(messageSelector: string) {

@@ -1,6 +1,7 @@
 var path = require("path");
 var merge = require("deepmerge");
 var profile = require("../../../helper/configurations/chrome.headless.conf.js");
+const { BASE_URL } = require("../../../../src/reuse/constants.ts");
 
 exports.config = merge(profile.config, {
   maxInstances: 6,
@@ -15,10 +16,7 @@ exports.config = merge(profile.config, {
   // NPM script (see https://docs.npmjs.com/cli/run-script) then the current working
   // directory is where your package.json resides, so `wdio` will be called from there.
   //
-  specs: [
-    path.resolve(__dirname, "getWithDomElement.test.js"),
-    path.resolve(__dirname, "getWithDomElements.test.js")
-  ],
+  specs: [path.resolve(__dirname, "getWithDomElement.test.js"), path.resolve(__dirname, "getWithDomElements.test.js")],
   // Patterns to exclude.
   exclude: [
     // 'path/to/excluded/files'
@@ -28,5 +26,5 @@ exports.config = merge(profile.config, {
   // with `/`, the base url gets prepended, not including the path portion of your baseUrl.
   // If your `url` parameter starts without a scheme or `/` (like `some/path`), the base url
   // gets prepended directly.
-  baseUrl: "https://sapui5.hana.ondemand.com/test-resources/sap/m/demokit/cart/webapp/index.html?sap-ui-theme=sap_fiori_3"
+  baseUrl: `${BASE_URL}/test-resources/sap/m/demokit/cart/webapp/index.html?sap-ui-theme=sap_fiori_3`
 });

@@ -1,24 +1,22 @@
-const {
-  handleCookiesConsent
-} = require("../../../helper/utils");
+const { BASE_URL } = require("../../../../src/reuse/constants.ts");
+const { handleCookiesConsent } = require("../../../helper/utils");
 
 describe("userInteraction - selectComboBox", function () {
-
   let selector;
   let actualValue;
   let expectedValue;
 
   it("Preparation", async function () {
-    await common.navigation.navigateToUrl("https://sapui5.hana.ondemand.com/#/entity/sap.m.ComboBox/sample/sap.m.sample.ComboBox");
+    await common.navigation.navigateToUrl(`${BASE_URL}/#/entity/sap.m.ComboBox/sample/sap.m.sample.ComboBox`);
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
   });
 
   it("Execution", async function () {
     selector = {
-      "elementProperties": {
-        "viewName": "sap.m.sample.ComboBox.view.ComboBox",
-        "metadata": "sap.m.ComboBox"
+      elementProperties: {
+        viewName: "sap.m.sample.ComboBox.view.ComboBox",
+        metadata: "sap.m.ComboBox"
       }
     };
     actualValue = "Algeria";
@@ -32,55 +30,50 @@ describe("userInteraction - selectComboBox", function () {
 });
 
 describe("userInteraction - selectComboBox use wrong selector", function () {
-
   let selector;
   let value;
 
   it("Preparation", async function () {
-    await common.navigation.navigateToUrl("https://sapui5.hana.ondemand.com/#/entity/sap.m.ComboBox/sample/sap.m.sample.ComboBox");
+    await common.navigation.navigateToUrl(`${BASE_URL}/#/entity/sap.m.ComboBox/sample/sap.m.sample.ComboBox`);
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
   });
 
   it("Execution & Verification", async function () {
     selector = {
-      "elementProperties": {
-        "viewName": "sap.m.sample.mboBox.view.ComboBox",
-        "metadata": "sapoBox"
+      elementProperties: {
+        viewName: "sap.m.sample.mboBox.view.ComboBox",
+        metadata: "sapoBox"
       }
     };
     value = "Germany";
-    await expect(ui5.userInteraction.selectComboBox(selector, value))
-      .rejects.toThrow(/uiControlExecuteLocator\(\): No visible elements found/);
+    await expect(ui5.userInteraction.selectComboBox(selector, value)).rejects.toThrow(/No visible elements found/);
   });
 });
 
 describe("userInteraction - selectComboBox use wrong value", function () {
-
   let value;
   let selector;
 
   it("Preparation", async function () {
-    await common.navigation.navigateToUrl("https://sapui5.hana.ondemand.com/#/entity/sap.m.ComboBox/sample/sap.m.sample.ComboBox");
+    await common.navigation.navigateToUrl(`${BASE_URL}/#/entity/sap.m.ComboBox/sample/sap.m.sample.ComboBox`);
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
   });
 
   it("Execution & Verification", async function () {
     selector = {
-      "elementProperties": {
-        "viewName": "sap.m.sample.ComboBox.view.ComboBox",
-        "metadata": "sap.m.ComboBox"
+      elementProperties: {
+        viewName: "sap.m.sample.ComboBox.view.ComboBox",
+        metadata: "sap.m.ComboBox"
       }
     };
     value = "ABCDE";
-    await expect(ui5.userInteraction.selectComboBox(selector, value))
-      .rejects.toThrow(/uiControlExecuteLocator\(\): No visible elements found/);
+    await expect(ui5.userInteraction.selectComboBox(selector, value)).rejects.toThrow(/No visible elements found/);
   });
 });
 
 describe("userInteraction - selectComboBox with index > 0", function () {
-
   let selector;
   let actualFirstValue, actualSecondValue;
   let expectedFirstValue, expectedSecondValue;
@@ -88,7 +81,7 @@ describe("userInteraction - selectComboBox with index > 0", function () {
   const secondIndex = 3;
 
   it("Preparation", async function () {
-    await common.navigation.navigateToUrl("https://sapui5.hana.ondemand.com/#/entity/sap.m.ComboBox/sample/sap.m.sample.ComboBoxValueState");
+    await common.navigation.navigateToUrl(`${BASE_URL}/#/entity/sap.m.ComboBox/sample/sap.m.sample.ComboBoxValueState`);
     await util.browser.refresh();
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
@@ -96,9 +89,9 @@ describe("userInteraction - selectComboBox with index > 0", function () {
 
   it("Execution", async function () {
     selector = {
-      "elementProperties": {
-        "viewName": "sap.m.sample.ComboBoxValueState.view.ComboBoxValueState",
-        "metadata": "sap.m.ComboBox"
+      elementProperties: {
+        viewName: "sap.m.sample.ComboBoxValueState.view.ComboBoxValueState",
+        metadata: "sap.m.ComboBox"
       }
     };
     actualFirstValue = "Algeria";

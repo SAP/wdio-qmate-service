@@ -1,13 +1,12 @@
 "use strict";
+const { BASE_URL } = require("../../../../src/reuse/constants.ts");
 const { handleCookiesConsent } = require("../../../helper/utils");
 
 describe("element - getByParent", function () {
   let finalElement;
 
   it("Preparation", async function () {
-    await common.navigation.navigateToUrl(
-      "https://sapui5.hana.ondemand.com/test-resources/sap/m/demokit/cart/webapp/index.html?sap-ui-theme=sap_fiori_3#/categories"
-    );
+    await common.navigation.navigateToUrl(`${BASE_URL}/test-resources/sap/m/demokit/cart/webapp/index.html?sap-ui-theme=sap_fiori_3#/categories`);
     await handleCookiesConsent();
   });
 
@@ -26,7 +25,7 @@ describe("element - getByParent - with index", function () {
   let elemAct;
 
   it("Preparation", async function () {
-    await common.navigation.navigateToUrl("https://sapui5.hana.ondemand.com/#/entity/sap.m.Tree/sample/sap.m.sample.TreeExpandMulti");
+    await common.navigation.navigateToUrl(`${BASE_URL}/#/entity/sap.m.Tree/sample/sap.m.sample.TreeExpandMulti`);
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
   });
@@ -46,32 +45,24 @@ describe("element - getByParent - with index", function () {
 
 describe("element - getByParent - error case with wrong element", function () {
   it("Preparation", async function () {
-    await common.navigation.navigateToUrl(
-      "https://sapui5.hana.ondemand.com/test-resources/sap/m/demokit/cart/webapp/index.html?sap-ui-theme=sap_fiori_3#/categories"
-    );
+    await common.navigation.navigateToUrl(`${BASE_URL}/test-resources/sap/m/demokit/cart/webapp/index.html?sap-ui-theme=sap_fiori_3#/categories`);
   });
 
   it("Execution & Verification", async function () {
     const elementSelector = ".wrongParent";
     const parentSelector = ".wrongChild";
-    await expect(nonUi5.element.getByParent(elementSelector, parentSelector)).rejects.toThrow(
-      "Function 'getByParent' failed with: No parent element found for selector:"
-    );
+    await expect(nonUi5.element.getByParent(elementSelector, parentSelector)).rejects.toThrow("Function 'getByParent' failed with: No parent element found for selector:");
   });
 });
 
 describe("element - getByParent - error case with wrong order of parent and child", function () {
   it("Preparation", async function () {
-    await common.navigation.navigateToUrl(
-      "https://sapui5.hana.ondemand.com/test-resources/sap/m/demokit/cart/webapp/index.html?sap-ui-theme=sap_fiori_3#/categories"
-    );
+    await common.navigation.navigateToUrl(`${BASE_URL}/test-resources/sap/m/demokit/cart/webapp/index.html?sap-ui-theme=sap_fiori_3#/categories`);
   });
 
   it("Execution & Verification", async function () {
     const elementSelector = "[id='container-cart---homeView--searchField-F']";
     const parentSelector = "[id='container-cart---homeView--searchField-I']";
-    await expect(nonUi5.element.getByParent(elementSelector, parentSelector)).rejects.toThrow(
-      `Function 'getByParent' failed with: No visible elements found for selector '[id='container-cart---homeView--searchField-F']' and parent selector '[id='container-cart---homeView--searchField-I']`
-    );
+    await expect(nonUi5.element.getByParent(elementSelector, parentSelector)).rejects.toThrow(`Function 'getByParent' failed with: No visible elements found for selector '[id='container-cart---homeView--searchField-F']' and parent selector '[id='container-cart---homeView--searchField-I']`);
   });
 });

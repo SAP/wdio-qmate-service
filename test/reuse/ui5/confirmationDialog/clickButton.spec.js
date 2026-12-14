@@ -1,24 +1,23 @@
 "use strict";
-const {
-  handleCookiesConsent
-} = require("../../../helper/utils");
+const { BASE_URL } = require("../../../../src/reuse/constants.ts");
+const { handleCookiesConsent } = require("../../../helper/utils");
 const selectorForPopupOkButton = {
-  "elementProperties": {
-    "metadata": "sap.m.Button",
-    "text": "OK"
+  elementProperties: {
+    metadata: "sap.m.Button",
+    text: "OK"
   }
 };
 
 describe("confirmationDialog - clickButton - text 'OK'", function () {
   it("Preparation", async function () {
-    await browser.navigateTo("https://sapui5.hana.ondemand.com/#/entity/sap.m.Input/sample/sap.m.sample.InputChecked");
+    await browser.navigateTo(`${BASE_URL}/#/entity/sap.m.Input/sample/sap.m.sample.InputChecked`);
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
 
     const submitButtonSelector = {
-      "elementProperties": {
-        "viewName": "sap.m.sample.InputChecked.V",
-        "metadata": "sap.m.Button"
+      elementProperties: {
+        viewName: "sap.m.sample.InputChecked.V",
+        metadata: "sap.m.Button"
       }
     };
 
@@ -32,18 +31,19 @@ describe("confirmationDialog - clickButton - text 'OK'", function () {
   it("Verification", async function () {
     // After we close Dialog window, we have a validation error
     const inputFieldWithCheckSelector = {
-      "elementProperties": {
-        "viewName": "sap.m.sample.InputChecked.V",
-        "metadata": "sap.m.Input",
-        "value": [{
-          "path": "/email"
-        }]
+      elementProperties: {
+        viewName: "sap.m.sample.InputChecked.V",
+        metadata: "sap.m.Input",
+        value: [
+          {
+            path: "/email"
+          }
+        ]
       }
     };
     await ui5.assertion.expectValidationError(inputFieldWithCheckSelector);
 
-    await expect(ui5.element.getDisplayed(selectorForPopupOkButton))
-      .rejects.toThrow(/uiControlExecuteLocator\(\): No visible elements found/);
+    await expect(ui5.element.getDisplayed(selectorForPopupOkButton)).rejects.toThrow(/No visible elements found/);
   });
 });
 
@@ -53,25 +53,23 @@ describe("confirmationDialog - clickButton - text 'OK' without confirmation dial
   });
 
   it("Execution and Verification", async function () {
-    await expect(ui5.element.getDisplayed(selectorForPopupOkButton))
-      .rejects.toThrow(/uiControlExecuteLocator\(\): No visible elements found/);
+    await expect(ui5.element.getDisplayed(selectorForPopupOkButton)).rejects.toThrow(/No visible elements found/);
 
-    await expect(ui5.confirmationDialog.clickButton("OK"))
-      .rejects.toThrow(/waitUntil condition failed/);
+    await expect(ui5.confirmationDialog.clickButton("OK")).rejects.toThrow(/No visible elements found/);
   });
 });
 
 describe("confirmationDialog - clickButton - text 'Cancel'", function () {
   it("Preparation", async function () {
-    await browser.navigateTo("https://sapui5.hana.ondemand.com/#/entity/sap.m.MessageBox/sample/sap.m.sample.MessageBox");
+    await browser.navigateTo(`${BASE_URL}/#/entity/sap.m.MessageBox/sample/sap.m.sample.MessageBox`);
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
 
     const confirmButtonSelector = {
-      "elementProperties": {
-        "viewName": "sap.m.sample.MessageBox.V",
-        "metadata": "sap.m.Button",
-        "text": "Confirm"
+      elementProperties: {
+        viewName: "sap.m.sample.MessageBox.V",
+        metadata: "sap.m.Button",
+        text: "Confirm"
       }
     };
 
@@ -83,7 +81,6 @@ describe("confirmationDialog - clickButton - text 'Cancel'", function () {
   });
 
   it("Verification", async function () {
-    await expect(ui5.element.getDisplayed(selectorForPopupOkButton))
-      .rejects.toThrow(/uiControlExecuteLocator\(\): No visible elements found/);
+    await expect(ui5.element.getDisplayed(selectorForPopupOkButton)).rejects.toThrow(/No visible elements found/);
   });
 });

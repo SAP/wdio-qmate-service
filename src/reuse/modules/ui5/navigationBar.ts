@@ -2,6 +2,7 @@
 
 import { VerboseLoggerFactory } from "../../helper/verboseLogger";
 import ErrorHandler from "../../helper/errorHandler";
+import { GLOBAL_DEFAULT_WAIT_INTERVAL, GLOBAL_DEFAULT_WAIT_TIMEOUT } from "../constants";
 
 /**
  * @class navigationBar
@@ -18,32 +19,17 @@ export class NavigationBar {
    * @param {Number} [timeout=30000] - The timeout to wait (ms).
    * @example await ui5.navigationBar.clickBack();
    */
-  async clickBack(timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || 30000) {
+  async clickBack(timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || GLOBAL_DEFAULT_WAIT_TIMEOUT) {
     const vl = this.vlf.initLog(this.clickBack);
-    async function clickBack() {
-      const selector = {
-        elementProperties: {
-          metadata: "sap.ushell.ui.shell.ShellHeadItem",
-          id: "backBtn"
-        }
-      };
-      await ui5.userInteraction.click(selector, 0, timeout);
-    }
-    async function clickBackWebComponent() {
-      const selectorWebComponent = {
-        elementProperties: {
-          metadata: "@ui5/webcomponents.Button",
-          id: "backBtn"
-        }
-      };
-      await ui5.userInteraction.click(selectorWebComponent, 0, timeout);
-    }
+    const selector = {
+      elementProperties: {
+        id: "backBtn"
+      }
+    };
     try {
-      await Promise.any([clickBack(), clickBackWebComponent()]);
+      await ui5.userInteraction.click(selector, 0, timeout);
     } catch (error) {
-      (error as AggregateError).errors.forEach((err) => {
-        this.ErrorHandler.logException(err);
-      });
+      this.ErrorHandler.logException(error);
     }
   }
 
@@ -54,13 +40,37 @@ export class NavigationBar {
    * @param {Number} [timeout=30000] - The timeout to wait (ms).
    * @example await ui5.navigationBar.clickSapLogo();
    */
-  async clickSapLogo(timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || 30000) {
+  async clickSapLogo(timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || GLOBAL_DEFAULT_WAIT_TIMEOUT) {
     const vl = this.vlf.initLog(this.clickSapLogo);
-    const selector = {
-      id: "shell-header-logo"
-    };
+    async function clickLogo() {
+      const selector = "//a[@id='shell-header-logo']";
+      await nonUi5.userInteraction.click(selector, 500);
+    }
+    const logoWebComponentSelector = "//*[contains(local-name(),'ui5-shellbar-branding')]";
+    async function clickLogoWebComponent() {
+      await nonUi5.userInteraction.click(logoWebComponentSelector, 500);
+    }
+    async function clickLogoS4HanaCloud() {
+      // same selector as for web component, but make it a deep selector to handle cases where element is within shadow root
+      await nonUi5.userInteraction.click(`>>>${logoWebComponentSelector}`, 500);
+    }
     try {
-      await ui5.userInteraction.click(selector, 0, timeout);
+      await browser.waitUntil(
+        async () => {
+          try {
+            await Promise.any([clickLogo(), clickLogoWebComponent(), clickLogoS4HanaCloud()]);
+            return true;
+          } catch (error) {
+            // Ignore error and continue to next promise
+            return false;
+          }
+        },
+        {
+          timeout: timeout,
+          timeoutMsg: "SAP Logo not clickable",
+          interval: GLOBAL_DEFAULT_WAIT_INTERVAL
+        }
+      );
     } catch (error) {
       this.ErrorHandler.logException(error);
     }
@@ -73,33 +83,35 @@ export class NavigationBar {
    * @param {Number} [timeout=30000] - The timeout to wait (ms).
    * @example await ui5.navigationBar.clickUserIcon();
    */
-  async clickUserIcon(timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || 30000) {
+  async clickUserIcon(timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || GLOBAL_DEFAULT_WAIT_TIMEOUT) {
     const vl = this.vlf.initLog(this.clickUserIcon);
 
-    try {
-      // attempt clicking both old and new user icons
-      await Promise.any([clickUserIconOld(), clickUserIconNew()]);
-    } catch (error) {
-      (error as AggregateError).errors.forEach((err) => {
-        this.ErrorHandler.logException(err);
-      });
+    async function clickWebComponentUserProfile() {
+      // TODO: to remove '>>>' after support for v9 is implemented (v9 supports shadow root without '>>>')
+      const selector = ">>>[data-ui5-stable='profile']";
+      await nonUi5.userInteraction.click(selector, timeout);
+      vl.log("Clicked on web component user profile");
     }
 
-    async function clickUserIconOld() {
+    async function clickShellBarUserAvatar() {
+      // This selector stands for every element with metadata:
+      // "sap.ushell.gen.ui5.webcomponents.dist.Avatar",
+      // "sap.f.gen.ui5.webcomponents.dist.Avatar",
+      // "sap.m.Avatar"
       const selector = {
-        "elementProperties": {
-          "metadata": "sap.m.Avatar",
-          "id": "*HeaderButton"
+        elementProperties: {
+          metadata: "sap.*.Avatar",
+          id: "*HeaderButton"
         }
       };
       await ui5.userInteraction.click(selector, 0, timeout);
+      vl.log("Clicked on shell bar user profile");
     }
 
-    async function clickUserIconNew() {
-      // TODO: to remove '>>>' after support for v9 is implemented (v9 supports shadow root without '>>>')
-      const selector = ">>>[data-ui5-stable='profile']";
-      await nonUi5.userInteraction.click(selector);
-    }
+    await Promise.any([clickWebComponentUserProfile(), clickShellBarUserAvatar()]).catch((e) => {
+      const reasons = (e as AggregateError).errors.map((err: Error) => err.message).join(", ");
+      throw new Error(`Could not click User Icon in ${+timeout / 1000}s: ${reasons}`);
+    });
   }
 
   // =================================== ASSERTION ===================================
@@ -134,11 +146,10 @@ export class NavigationBar {
    * @param {Number} [timeout=30000] - The timeout to wait (ms).
    * @example await ui5.navigationBar.expectShellHeader();
    */
-  async expectShellHeader(timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || 30000, loadPropertyTimeout = process.env.LOAD_PROPERTY_TIMEOUT || 10000) {
+  async expectShellHeader(timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || GLOBAL_DEFAULT_WAIT_TIMEOUT, loadPropertyTimeout = process.env.LOAD_PROPERTY_TIMEOUT || 10000) {
     const vl = this.vlf.initLog(this.expectShellHeader);
     const selector = {
       elementProperties: {
-        metadata: "sap.ushell.ui.ShellHeader",
         id: "shell-header"
       }
     };

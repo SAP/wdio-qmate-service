@@ -1,12 +1,13 @@
 const path = require("path");
 const merge = require("deepmerge");
 const profile = require("../../../helper/configurations/chrome.headless.conf");
+const { BASE_URL } = require("../../../../src/reuse/constants.ts");
 
 exports.config = merge(profile.config, {
   maxInstances: 4,
   specFileRetries: 2,
 
-  baseUrl: "https://sapui5.hana.ondemand.com/",
+  baseUrl: `${BASE_URL}/`,
 
   params: {
     import: {
@@ -15,8 +16,5 @@ exports.config = merge(profile.config, {
     }
   },
 
-  specs: [
-    path.resolve(__dirname, "storeEntryPoint.spec.js"),
-    path.resolve(__dirname, "loadEntryPoint.spec.js"),
-  ]
+  specs: [path.resolve(__dirname, "storeEntryPoint.spec.js"), path.resolve(__dirname, "loadEntryPoint.spec.js")]
 });

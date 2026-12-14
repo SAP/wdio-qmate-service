@@ -4,6 +4,7 @@ import { Element } from "../../../../@types/wdio";
 import { VerboseLoggerFactory } from "../../helper/verboseLogger";
 import { resolveCssSelectorOrElement } from "../../helper/elementResolving";
 import ErrorHandler from "../../helper/errorHandler";
+import { GLOBAL_DEFAULT_WAIT_INTERVAL, GLOBAL_DEFAULT_WAIT_TIMEOUT } from "../constants";
 
 /**
  * @class assertion
@@ -82,19 +83,36 @@ export class Assertion {
     return common.assertion.expectEqual(value, compareValue);
   }
 
+  /**
+   * @function expectTextToBe
+   * @memberOf nonUi5.assertion
+   * @description Expects the text of the passed element to be the compare value.
+   * @param {Element | string} elementOrSelector - The element or CSS selector describing the element.
+   * @param {String} compareValue - The compare value.
+   * @example const element = await nonUi5.element.getById("button01");
+   * await nonUi5.assertion.expectTextToBe(element, "Save");
+   **/
+  async expectTextToBe(elementOrSelector: Element | string, compareValue: string): Promise<void> {
+    const vl = this.vlf.initLog(this.expectTextToBe);
+    const element = await resolveCssSelectorOrElement(elementOrSelector);
+    const textValue = await element.getText();
+    return common.assertion.expectEqual(textValue, compareValue);
+  }
+
   // =================================== VISIBILITY ===================================
   /**
    * @function expectToBeVisible
    * @memberOf nonUi5.assertion
    * @description Expects that the element is visible to the user.
    * @param {Element | string} elementOrSelector - The element or CSS selector describing the element.
+   * @param {Number} [timeout=30000] - The timeout to wait (ms). Recommendation is to lower the timeout since the element is not expected to show up.
    * @example const element = await nonUi5.element.getById("button01");
    * await nonUi5.assertion.expectToBeVisible(elem);
    */
-  async expectToBeVisible(elementOrSelector: Element | string): Promise<void> {
+  async expectToBeVisible(elementOrSelector: Element | string, timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || GLOBAL_DEFAULT_WAIT_TIMEOUT): Promise<void> {
     const vl = this.vlf.initLog(this.expectToBeVisible);
     try {
-      const element = await resolveCssSelectorOrElement(elementOrSelector);
+      const element = await resolveCssSelectorOrElement(elementOrSelector, timeout);
 
       await browser.waitUntil(
         async function () {
@@ -103,8 +121,8 @@ export class Assertion {
           return isPresent && isDisplayed;
         },
         {
-          interval: 100,
-          timeout: 30000,
+          interval: GLOBAL_DEFAULT_WAIT_INTERVAL,
+          timeout: GLOBAL_DEFAULT_WAIT_TIMEOUT,
           timeoutMsg: "Function 'expectToBeVisible' failed. Timeout by waiting for element to be visible."
         }
       );
@@ -122,7 +140,7 @@ export class Assertion {
    * @example const element = await nonUi5.element.getById("button01");
    * await nonUi5.assertion.expectToBeNotVisible(element, 5000);
    */
-  async expectToBeNotVisible(elementOrSelector: Element | string, timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || 30000): Promise<void> {
+  async expectToBeNotVisible(elementOrSelector: Element | string, timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || GLOBAL_DEFAULT_WAIT_TIMEOUT): Promise<void> {
     const vl = this.vlf.initLog(this.expectToBeNotVisible);
     try {
       const element = await resolveCssSelectorOrElement(elementOrSelector);
@@ -130,7 +148,7 @@ export class Assertion {
         timeout: +timeout,
         reverse: true,
         timeoutMsg: "Function 'expectToBeNotVisible' failed. Element is visible but was expected to be not.",
-        interval: 100
+        interval: GLOBAL_DEFAULT_WAIT_INTERVAL
       });
     } catch (error) {
       this.ErrorHandler.logException(error);

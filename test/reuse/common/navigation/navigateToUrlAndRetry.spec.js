@@ -1,5 +1,7 @@
+const { BASE_URL } = require("../../../../src/reuse/constants.ts");
+
 describe("navigateToUrlAndRetry", function () {
-  const url = "https://sapui5.hana.ondemand.com/";
+  const url = `${BASE_URL}/`;
   const retries = 1;
   const interval = 500;
 
@@ -14,16 +16,12 @@ describe("navigateToUrlAndRetry", function () {
 
 describe("navigateToUrlAndRetry with wrong url", function () {
   it("Execution & Verification", async function () {
-    await expect(common.navigation.navigateToUrlAndRetry("sd")).rejects.toThrow(
-      "Function 'navigateToUrlAndRetry' failed with: Retries done. Failed to execute the function:invalid argument"
-    );
+    await expect(common.navigation.navigateToUrlAndRetry("sd")).rejects.toThrow("Function 'navigateToUrlAndRetry' failed with: Retries done. Failed to execute the function:invalid argument");
   });
 });
 
 describe("navigateToUrlAndRetry with wrong parameter", function () {
   it("Execution & Verification", async function () {
-    await expect(common.navigation.navigateToUrlAndRetry()).rejects.toThrow(
-      "Function 'navigateToUrlAndRetry' failed with: Retries done. Failed to execute the function: Please provide an url as argument."
-    );
+    await expect(common.navigation.navigateToUrlAndRetry()).rejects.toThrow("Function 'navigateToUrlAndRetry' failed with: Retries done. Failed to execute the function: Please provide an url as argument.");
   });
 });

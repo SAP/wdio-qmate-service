@@ -4,10 +4,12 @@ import { Element } from "../../../../@types/wdio";
 import { AlignmentOptions, AlignmentValues } from "../types";
 
 import { VerboseLoggerFactory } from "../../helper/verboseLogger";
-import ErrorHandler from "../../helper/errorHandler";
+import ErrorHandler, { QmateError } from "../../helper/errorHandler";
 import elementHighlight from "../../helper/elementHighlight";
 import { resolveCssSelectorOrElement } from "../../helper/elementResolving";
 import { validateValue } from "../../helper/inputValidation";
+import { GLOBAL_DEFAULT_WAIT_INTERVAL, GLOBAL_DEFAULT_WAIT_TIMEOUT } from "../constants";
+import { KeyCodes } from "../common/constants/userInteraction.constants";
 
 /**
  * @class userInteraction
@@ -21,38 +23,54 @@ export class UserInteraction {
   /**
    * @function click
    * @memberOf nonUi5.userInteraction
-   * @description Clicks on the passed element.
+   * @description Waits for the element to exist, be displayed, and be enabled, then clicks it.
    * @param {Element | string} elementOrSelector - The element or CSS selector describing the element.
-   * @param {Number} [timeout=30000] - The timeout to wait (ms).
+   * @param {Number} [timeout=30000] - The total timeout (ms) to wait for the element to be resolved, displayed, and enabled.
    * @example const elem = await nonUi5.element.getById("button01");
    * await nonUi5.userInteraction.click(elem);
    */
-  async click(elementOrSelector: Element | string, timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || 30000) {
+  async click(elementOrSelector: Element | string, timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || GLOBAL_DEFAULT_WAIT_TIMEOUT) {
     const vl = this.vlf.initLog(this.click);
     const highlightConfig = await elementHighlight.getElementHighlightData("click");
+    const resolveTimeout = Math.min(timeout, 3000);
+    const selectorErrorPart = typeof elementOrSelector == "string" ? `element with selector '${elementOrSelector}'` : "provided element";
+
+    let lastError: QmateError | Error | undefined;
+    let element: Element | undefined;
 
     try {
-      const element = await resolveCssSelectorOrElement(elementOrSelector);
+      vl.log("Expecting element to exist, to be displayed and enabled");
+      await browser.waitUntil(
+        async () => {
+          try {
+            element = await resolveCssSelectorOrElement(elementOrSelector, resolveTimeout);
+            if (!(await element.isDisplayed())) throw new Error(`${selectorErrorPart} is found, but not displayed`);
+            if (!(await element.isEnabled())) throw new Error(`${selectorErrorPart} is found and displayed, but not enabled`);
+            return true;
+          } catch (e) {
+            return ((lastError = e as QmateError | Error), false);
+          }
+        },
+        { timeout, interval: GLOBAL_DEFAULT_WAIT_INTERVAL }
+      );
+    } catch (e) {
+      this.ErrorHandler.logException(lastError ?? (e as Error));
+    }
 
-      vl.log("Expecting element to be displayed and enabled");
-      await Promise.all([
-        expect(element).toBeDisplayed({
-          wait: timeout,
-          interval: 100,
-          message: `Timeout '${+timeout / 1000}s' by waiting for element is displayed.`
-        }),
-        expect(element).toBeEnabled({
-          wait: timeout,
-          interval: 100,
-          message: `Timeout '${+timeout / 1000}s' by waiting for element is enabled.`
-        })
-      ]);
+    if (highlightConfig.enable) {
+      try {
+        vl.log("Highlighting the element");
+        await nonUi5.element.highlight(element!, highlightConfig.duration, highlightConfig.color);
+      } catch (error) {
+        vl.log("Element highlighting failed, proceeding with click");
+      }
+    }
 
+    try {
       vl.log("Clicking the element");
-      if (highlightConfig.enable) await nonUi5.element.highlight(element, highlightConfig.duration, highlightConfig.color);
-      await element.click();
+      await element!.click();
     } catch (error) {
-      this.ErrorHandler.logException(error);
+      this.ErrorHandler.logException(new Error(`Failed to click on ${selectorErrorPart}. Reason: ${(error as Error).message}`));
     }
   }
 
@@ -67,7 +85,7 @@ export class UserInteraction {
    * @example const elem = await nonUi5.element.getById("button01");
    * await nonUi5.userInteraction.clickAndRetry(elem);
    */
-  async clickAndRetry(elementOrSelector: Element | string, timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || 30000, retries = 3, interval = 5000) {
+  async clickAndRetry(elementOrSelector: Element | string, timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || GLOBAL_DEFAULT_WAIT_TIMEOUT, retries = 3, interval = 5000) {
     const vl = this.vlf.initLog(this.click);
 
     try {
@@ -89,7 +107,7 @@ export class UserInteraction {
    * @example const elem = await nonUi5.element.getById("button01");
    * await nonUi5.userInteraction.doubleClick(elem);
    */
-  async doubleClick(elementOrSelector: Element | string, timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || 30000) {
+  async doubleClick(elementOrSelector: Element | string, timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || GLOBAL_DEFAULT_WAIT_TIMEOUT) {
     const vl = this.vlf.initLog(this.doubleClick);
     const highlightConfig = await elementHighlight.getElementHighlightData("doubleClick");
 
@@ -100,12 +118,12 @@ export class UserInteraction {
       await Promise.all([
         expect(element).toBeDisplayed({
           wait: timeout,
-          interval: 100,
+          interval: GLOBAL_DEFAULT_WAIT_INTERVAL,
           message: `Timeout '${+timeout / 1000}s' by waiting for element is displayed.`
         }),
         expect(element).toBeEnabled({
           wait: timeout,
-          interval: 100,
+          interval: GLOBAL_DEFAULT_WAIT_INTERVAL,
           message: `Timeout '${+timeout / 1000}s' by waiting for element is enabled.`
         })
       ]);
@@ -127,7 +145,7 @@ export class UserInteraction {
    * @example const elem = await nonUi5.element.getById("button01");
    * await nonUi5.userInteraction.rightClick(elem);
    */
-  async rightClick(elementOrSelector: Element | string, timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || 30000) {
+  async rightClick(elementOrSelector: Element | string, timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || GLOBAL_DEFAULT_WAIT_TIMEOUT) {
     const vl = this.vlf.initLog(this.rightClick);
     const highlightConfig = await elementHighlight.getElementHighlightData("rightClick");
 
@@ -138,12 +156,12 @@ export class UserInteraction {
       await Promise.all([
         expect(element).toBeDisplayed({
           wait: timeout,
-          interval: 100,
+          interval: GLOBAL_DEFAULT_WAIT_INTERVAL,
           message: `Timeout '${+timeout / 1000}s' by waiting for element is displayed.`
         }),
         expect(element).toBeEnabled({
           wait: timeout,
-          interval: 100,
+          interval: GLOBAL_DEFAULT_WAIT_INTERVAL,
           message: `Timeout '${+timeout / 1000}s' by waiting for element is enabled.`
         })
       ]);
@@ -172,7 +190,7 @@ export class UserInteraction {
     try {
       const element = await resolveCssSelectorOrElement(elementOrSelector);
 
-      const isSelected: boolean = await nonUi5.element.isSelected(element);
+      const isSelected: boolean = await this._isItemSelected(element);
       if (!isSelected) {
         await this.click(element);
       } else {
@@ -191,12 +209,12 @@ export class UserInteraction {
    * @example await nonUi5.userInteraction.uncheck(selector);
    */
   async uncheck(elementOrSelector: Element | string) {
-    const vl = this.vlf.initLog(this.check);
+    const vl = this.vlf.initLog(this.uncheck);
 
     try {
       const element = await resolveCssSelectorOrElement(elementOrSelector);
 
-      const isSelected: boolean = await nonUi5.element.isSelected(element);
+      const isSelected: boolean = await this._isItemSelected(element);
       if (isSelected) {
         await this.click(element);
       } else {
@@ -419,12 +437,12 @@ export class UserInteraction {
    * await nonUi5.userInteraction.scrollToElement(elem, alignment);
    */
 
-  async scrollToElement(elementOrSelector: Element | string, alignment: AlignmentOptions | AlignmentValues = "center") {
+  async scrollToElement(elementOrSelector: Element | string, alignment: AlignmentOptions | AlignmentValues = "center", timeout = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || GLOBAL_DEFAULT_WAIT_TIMEOUT) {
     const vl = this.vlf.initLog(this.scrollToElement);
     let options = {};
-  
+
     try {
-      const element = await resolveCssSelectorOrElement(elementOrSelector);
+      const element = await resolveCssSelectorOrElement(elementOrSelector, timeout);
       if (typeof alignment === "string") {
         options = {
           block: alignment,
@@ -438,6 +456,23 @@ export class UserInteraction {
     } catch (error) {
       this.ErrorHandler.logException(error);
     }
+  }
+
+  /**
+   * @function selectAll
+   * @memberOf nonUi5.userInteraction
+   * @description Performs "select all" (ctrl + a) at the element with the given selector.
+   * @param {Object} [selector] - The selector describing the element.
+   * @param {Number} [timeout=30000] - The timeout to wait (ms).
+   * @example await nonUi5.userInteraction.selectAll(selector);
+   */
+  async selectAll(selector: any, timeout: number = parseFloat(process.env.QMATE_CUSTOM_TIMEOUT!) || GLOBAL_DEFAULT_WAIT_TIMEOUT) {
+    const vl = this.vlf.initLog(this.selectAll);
+    if (selector !== undefined) await this.click(selector, timeout);
+    else {
+      util.console.info("Selector properties are undefined. Action will be performed on current element.");
+    }
+    await common.userInteraction.pressKey([KeyCodes.CONTROL, "a"]);
   }
 
   /**
@@ -541,6 +576,15 @@ export class UserInteraction {
     } catch (error) {
       this.ErrorHandler.logException(error);
     }
+  }
+
+  // =================================== HELPER ===================================
+  private async _isItemSelected(element: Element) {
+    const ariaSelected = await element.getAttribute("aria-selected");
+    if (ariaSelected !== null && ariaSelected !== undefined) {
+      return ariaSelected.toLowerCase() === "true";
+    }
+    return await nonUi5.element.isSelected(element);
   }
 }
 export default new UserInteraction();

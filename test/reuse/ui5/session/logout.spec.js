@@ -1,5 +1,5 @@
 "use strict";
-
+const { BASE_URL } = require("../../../../src/reuse/constants.ts");
 const baseUrl = "";
 
 describe("session - logout with inner verification", function () {
@@ -40,11 +40,10 @@ describe("session - logout without inner verification", function () {
 
 describe("session - logout without login (unhappy case)", function () {
   it("Preparation", async function () {
-    await common.navigation.navigateToUrlAndRetry("https://sapui5.hana.ondemand.com/test-resources/sap/m/demokit/cart/webapp/index.html?sap-ui-theme=sap_fiori_3");
+    await common.navigation.navigateToUrlAndRetry(`${BASE_URL}/test-resources/sap/m/demokit/cart/webapp/index.html?sap-ui-theme=sap_fiori_3`);
   });
 
   it("Execution & Verification", async function () {
-    await expect(ui5.session.logout())
-      .rejects.toThrow(/uiControlExecuteLocator\(\): No visible elements found/);
+    await expect(ui5.session.logout()).rejects.toThrow(/Function 'logout' failed with: Could not click User Icon/);
   });
 });

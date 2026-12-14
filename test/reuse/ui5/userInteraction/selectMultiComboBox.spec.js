@@ -1,25 +1,23 @@
-const {
-  handleCookiesConsent
-} = require("../../../helper/utils");
+const { BASE_URL } = require("../../../../src/reuse/constants.ts");
+const { handleCookiesConsent } = require("../../../helper/utils");
 
 describe("userInteraction - selectMultiComboBox", function () {
-
   let selector;
   let value1;
   let value2;
   let expectedValue;
 
   it("Preparation", async function () {
-    await common.navigation.navigateToUrl("https://sapui5.hana.ondemand.com/#/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBox");
+    await common.navigation.navigateToUrl(`${BASE_URL}/#/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBox`);
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
   });
 
   it("Execution", async function () {
     selector = {
-      "elementProperties": {
-        "viewName": "sap.m.sample.MultiComboBox.view.MultiComboBox",
-        "metadata": "sap.m.MultiComboBox"
+      elementProperties: {
+        viewName: "sap.m.sample.MultiComboBox.view.MultiComboBox",
+        metadata: "sap.m.MultiComboBox"
       }
     };
     value1 = "Astro Phone 6";
@@ -34,18 +32,17 @@ describe("userInteraction - selectMultiComboBox", function () {
 });
 
 describe("userInteraction - selectMultiComboBox (outside of a Viewport)", function () {
-
   it("Preparation", async function () {
-    await common.navigation.navigateToUrl("https://sapui5.hana.ondemand.com/#/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBox");
+    await common.navigation.navigateToUrl(`${BASE_URL}/#/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBox`);
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
   });
 
   it("Execution", async function () {
     const selector = {
-      "elementProperties": {
-        "viewName": "sap.m.sample.MultiComboBox.view.MultiComboBox",
-        "metadata": "sap.m.MultiComboBox"
+      elementProperties: {
+        viewName: "sap.m.sample.MultiComboBox.view.MultiComboBox",
+        metadata: "sap.m.MultiComboBox"
       }
     };
     const value1 = "Beam Breaker B-2";
@@ -55,9 +52,9 @@ describe("userInteraction - selectMultiComboBox (outside of a Viewport)", functi
 
   it("Verification", async function () {
     const selector = {
-      "elementProperties": {
-        "viewName": "sap.m.sample.MultiComboBox.view.MultiComboBox",
-        "metadata": "sap.m.MultiComboBox"
+      elementProperties: {
+        viewName: "sap.m.sample.MultiComboBox.view.MultiComboBox",
+        metadata: "sap.m.MultiComboBox"
       }
     };
     const valueExp = "HT-6101,HT-1037";
@@ -66,59 +63,54 @@ describe("userInteraction - selectMultiComboBox (outside of a Viewport)", functi
 });
 
 describe("userInteraction - selectMultiComboBox use wrong selector", function () {
-
   let selector;
   let value1;
   let value2;
 
   it("Preparation", async function () {
-    await common.navigation.navigateToUrl("https://sapui5.hana.ondemand.com/#/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBox");
+    await common.navigation.navigateToUrl(`${BASE_URL}/#/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBox`);
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
   });
 
   it("Execution & Verification", async function () {
     selector = {
-      "elementProperties": {
-        "viewName": "sap.m.sample.MultiComboBox.view.MultiComboBox",
-        "metadata": "sap.m.MumboBox"
+      elementProperties: {
+        viewName: "sap.m.sample.MultiComboBox.view.MultiComboBox",
+        metadata: "sap.m.MumboBox"
       }
     };
     value1 = "Astro Phone 6";
     value2 = "Astro Laptop 1516";
-    await expect(ui5.userInteraction.selectMultiComboBox(selector, [value1, value2]))
-      .rejects.toThrow(/uiControlExecuteLocator\(\): No visible elements found/);
+    await expect(ui5.userInteraction.selectMultiComboBox(selector, [value1, value2])).rejects.toThrow(/No visible elements found/);
   });
 });
 
 describe("userInteraction - selectMultiComboBox use wrong value", function () {
-
   let selector;
   let value1;
   let value2;
 
   it("Preparation", async function () {
-    await common.navigation.navigateToUrl("https://sapui5.hana.ondemand.com/#/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBox");
+    await common.navigation.navigateToUrl(`${BASE_URL}/#/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBox`);
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
   });
 
   it("Execution & Verification", async function () {
     selector = {
-      "elementProperties": {
-        "viewName": "sap.m.sample.MultiComboBox.view.MultiComboBox",
-        "metadata": "sap.m.MultiComboBox"
+      elementProperties: {
+        viewName: "sap.m.sample.MultiComboBox.view.MultiComboBox",
+        metadata: "sap.m.MultiComboBox"
       }
     };
     value1 = "Beadgsh";
     value2 = "FlL";
-    await expect(ui5.userInteraction.selectMultiComboBox(selector, [value1, value2]))
-      .rejects.toThrow(/uiControlExecuteLocator\(\): No visible elements found/);
+    await expect(ui5.userInteraction.selectMultiComboBox(selector, [value1, value2])).rejects.toThrow(/No visible elements found/);
   });
 });
 
 describe("userInteraction - selectMultiComboBox with index > 0", function () {
-
   let selector;
   let firstMultiComboValue1, secondMultiComboValue1;
   let firstMultiComboValue2, secondMultiComboValue2;
@@ -127,7 +119,7 @@ describe("userInteraction - selectMultiComboBox with index > 0", function () {
   const secondIndex = 3;
 
   it("Preparation", async function () {
-    await common.navigation.navigateToUrl("https://sapui5.hana.ondemand.com/#/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBoxSuggestionsAndValueState");
+    await common.navigation.navigateToUrl(`${BASE_URL}/#/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBoxSuggestionsAndValueState`);
     await util.browser.refresh();
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
@@ -135,9 +127,9 @@ describe("userInteraction - selectMultiComboBox with index > 0", function () {
 
   it("Execution", async function () {
     selector = {
-      "elementProperties": {
-        "viewName": "sap.m.sample.MultiComboBoxSuggestionsAndValueState.view.MultiComboBoxSuggestionsAndValueState",
-        "metadata": "sap.m.MultiComboBox"
+      elementProperties: {
+        viewName: "sap.m.sample.MultiComboBoxSuggestionsAndValueState.view.MultiComboBoxSuggestionsAndValueState",
+        metadata: "sap.m.MultiComboBox"
       }
     };
     firstMultiComboValue1 = "Astro Phone 6";

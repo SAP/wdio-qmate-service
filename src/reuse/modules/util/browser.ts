@@ -2,6 +2,7 @@
 
 import { VerboseLoggerFactory } from "../../helper/verboseLogger";
 import ErrorHandler from "../../helper/errorHandler";
+import { Ui5ExtensionMocker } from "../../../scripts/hooks/utils/Ui5ExtensionMocker";
 
 /**
  * @class browser
@@ -149,6 +150,21 @@ export class Browser {
     }
   }
 
+  /**
+   * @function reloadSession
+   * @memberOf util.browser
+   * @description Clears the browser session, and creates a new one. Use in cases where util.browser.clearBrowser doesn't invalidate login session.
+   * @example await util.browser.reloadSession();
+   */
+  async reloadSession(): Promise<void> {
+    const vl = this.vlf.initLog(this.reloadSession);
+    await browser.reloadSession();
+    if (browser.config.qmate?.enableUi5ExtensionMocking !== false) {
+      await browser.mockClearAll();
+      await Ui5ExtensionMocker.mockRequests();
+    }
+  }
+
   // =================================== LOGGING ===================================
   /**
    * @function getBrowserName
@@ -257,9 +273,27 @@ export class Browser {
    * @returns {Any} The result from the executed function.
    * @example await util.browser.executeScript(command);
    */
-  async executeScript(command: string | Function): Promise<any> {
+  async executeScript(command: string | Function, ...args: Array<any>): Promise<any> {
     const vl = this.vlf.initLog(this.executeScript);
-    return browser.execute(command);
+    return browser.execute(command, ...args);
+  }
+
+  // =================================== WAITING ===================================
+  /**
+   * @function waitUntil
+   * @memberOf util.browser
+   * @description Waits until the specified function returns true or the timeout is reached.
+   * @param {Function} condition - The function to wait for.
+   * @param {Object} [options] - Options for the wait.
+   * @param {Number} [options.timeout] - The timeout to wait (ms).
+   * @param {String} [options.timeoutMsg] - The message to display if the timeout is reached.
+   * @param {Number} [options.interval] - The interval to check the function (ms).
+   * @returns {Promise<void>} Resolves when the function returns true or the timeout is reached.
+   * @example await util.browser.waitUntil(async () => await ui5.element.isVisible(selector), { timeout: 5000, timeoutMsg: "Element not visible" });
+   */
+  async waitUntil(condition: Function, options: { timeout?: number; timeoutMsg?: string; interval?: number } = {}): Promise<void> {
+    const vl = this.vlf.initLog(this.waitUntil);
+    return browser.waitUntil(condition, options);
   }
 
   // =================================== WINDOW HANDLING ===================================
@@ -313,6 +347,17 @@ export class Browser {
   async getCurrentWindow(): Promise<any> {
     const vl = this.vlf.initLog(this.getCurrentWindow);
     return browser.getWindowHandle();
+  }
+
+  /**
+   * @function closeWindow
+   * @memberOf util.browser
+   * @description Closes the current top-level browsing context. Once done, if there are no more top-level browsing contexts open, the WebDriver session itself is closed.
+   * @example await util.browser.closeWindow();
+   */
+  async closeWindow() {
+    const vl = this.vlf.initLog(this.closeWindow);
+    await browser.closeWindow();
   }
 
   /**

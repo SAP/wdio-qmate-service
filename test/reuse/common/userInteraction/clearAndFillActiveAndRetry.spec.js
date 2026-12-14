@@ -1,3 +1,4 @@
+const { BASE_URL } = require("../../../../src/reuse/constants.ts");
 const { handleCookiesConsent } = require("../../../helper/utils");
 
 describe("userInteraction - clearAndFillActiveAndRetry", function () {
@@ -7,9 +8,7 @@ describe("userInteraction - clearAndFillActiveAndRetry", function () {
   let selector;
 
   it("Preparation", async function () {
-    await browser.navigateTo(
-      "https://sapui5.hana.ondemand.com/#/entity/sap.ui.comp.smartfield.SmartField/sample/sap.ui.comp.sample.smartfield.Overview"
-    );
+    await browser.navigateTo(`${BASE_URL}/#/entity/sap.ui.comp.smartfield.SmartField/sample/sap.ui.comp.sample.smartfield.Overview`);
     await util.browser.refresh();
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
@@ -55,7 +54,7 @@ describe("userInteraction - clearAndFillActiveAndRetry with invalid selector", f
   let value;
 
   it("Preparation", async function () {
-    await browser.navigateTo("https://sapui5.hana.ondemand.com/#/entity/sap.m.Input/sample/sap.m.sample.InputDescription");
+    await browser.navigateTo(`${BASE_URL}/#/entity/sap.m.Input/sample/sap.m.sample.InputDescription`);
     await util.browser.refresh();
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
@@ -70,7 +69,7 @@ describe("userInteraction - clearAndFillActiveAndRetry with invalid selector", f
       }
     };
     value = "My Value";
-    await expect(ui5.userInteraction.click(selector)).rejects.toThrow(/uiControlExecuteLocator\(\): No visible elements found/);
+    await expect(ui5.userInteraction.click(selector)).rejects.toThrow(/No visible elements found/);
   });
 });
 
@@ -78,7 +77,7 @@ describe("userInteraction - clearAndFillActiveAndRetry with wrong element", func
   let value;
 
   it("Preparation", async function () {
-    await browser.navigateTo("https://sapui5.hana.ondemand.com/#/entity/sap.m.MenuButton/sample/sap.m.sample.MenuButton");
+    await browser.navigateTo(`${BASE_URL}/#/entity/sap.m.MenuButton/sample/sap.m.sample.MenuButton`);
     await util.browser.refresh();
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
@@ -100,8 +99,6 @@ describe("userInteraction - clearAndFillActiveAndRetry with wrong element", func
     const retries = 1;
     const interval = 2000;
     await ui5.userInteraction.click(selector);
-    await expect(common.userInteraction.clearAndFillActiveAndRetry(value, retries, interval)).rejects.toThrow(
-      "Function 'clearAndFillActiveAndRetry' failed with: Retries done. Failed to execute the function:invalid element state"
-    );
+    await expect(common.userInteraction.clearAndFillActiveAndRetry(value, retries, interval)).rejects.toThrow("Function 'clearAndFillActiveAndRetry' failed with: Retries done. Failed to execute the function:invalid element state");
   });
 });

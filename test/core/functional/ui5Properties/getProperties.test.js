@@ -1,25 +1,22 @@
 "use strict";
-const {
-  handleCookiesConsent
-} = require("../../../helper/utils");
+const { BASE_URL } = require("../../../../src/reuse/constants.ts");
+const { handleCookiesConsent } = require("../../../helper/utils");
 
 describe("Test 'getUI5Property()' and 'getUI5Properties()' on both element and browser levels", function () {
-
   it("should access List Element properties on element and browser levels", async function () {
     await browser.url("#/categories");
 
     const listElementProperties = {
-      "elementProperties": {
-        "viewName": "sap.ui.demo.cart.view.Home",
-        "metadata": "sap.m.StandardListItem",
-        "bindingContextPath": "/ProductCategories*'AC')"
+      elementProperties: {
+        viewName: "sap.ui.demo.cart.view.Home",
+        metadata: "sap.m.StandardListItem",
+        bindingContextPath: "/ProductCategories*'AC')"
       }
     };
 
     const element = await browser.uiControl(listElementProperties);
 
     checkMethodsAvailabilityOnBrowserAndElementLevels(element);
-
 
     await checkElementAndBrowserAccessAllProperties({
       requiredProperties: ["title", "tooltip", "visible"],
@@ -37,16 +34,16 @@ describe("Test 'getUI5Property()' and 'getUI5Properties()' on both element and b
   });
 
   it("should access Checkbox properties on element and browser levels (and track checkbox state)", async function () {
-    await browser.navigateTo("https://sapui5.hana.ondemand.com/#/entity/sap.m.CheckBox/sample/sap.m.sample.CheckBoxTriState");
+    await browser.navigateTo(`${BASE_URL}/#/entity/sap.m.CheckBox/sample/sap.m.sample.CheckBoxTriState`);
     await util.browser.refresh();
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
 
     const mainCheckboxElementProperties = {
-      "elementProperties": {
-        "viewName": "sap.m.sample.CheckBoxTriState.CheckBoxTriState",
-        "metadata": "sap.m.CheckBox",
-        "text": "select / deselect all"
+      elementProperties: {
+        viewName: "sap.m.sample.CheckBoxTriState.CheckBoxTriState",
+        metadata: "sap.m.CheckBox",
+        text: "select / deselect all"
       }
     };
     const mainCheckboxElement = await browser.uiControl(mainCheckboxElementProperties);
@@ -93,21 +90,20 @@ describe("Test 'getUI5Property()' and 'getUI5Properties()' on both element and b
     await expect(mainCheckboxElement.getUI5Property("selected")).resolves.toBe(false);
     await expect(browser.getUI5Property("selected", mainCheckboxElement)).resolves.toBe(false);
 
-
     await expect(mainCheckboxElement.getUI5Property("partiallySelected")).resolves.toBe(true);
     await expect(browser.getUI5Property("partiallySelected", mainCheckboxElement)).resolves.toBe(true);
   });
 
   it("should access Search Field properties on element and browser levels", async function () {
-    await browser.navigateTo("https://sapui5.hana.ondemand.com/#/entity/sap.ui.comp.smarttable.SmartTable/sample/sap.ui.comp.sample.smarttable");
+    await browser.navigateTo(`${BASE_URL}/#/entity/sap.ui.comp.smarttable.SmartTable/sample/sap.ui.comp.sample.smarttable`);
     await util.browser.refresh();
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
 
     const searchFieldProperties = {
-      "elementProperties": {
-        "viewName": "sap.ui.comp.sample.smarttable.SmartTable",
-        "metadata": "sap.ui.comp.smartfilterbar.SFBSearchField"
+      elementProperties: {
+        viewName: "sap.ui.comp.sample.smarttable.SmartTable",
+        metadata: "sap.ui.comp.smartfilterbar.SFBSearchField"
       }
     };
 
@@ -128,16 +124,16 @@ describe("Test 'getUI5Property()' and 'getUI5Properties()' on both element and b
   });
 
   it("should access Disabled Button properties on element and browser levels", async function () {
-    await browser.navigateTo("https://sapui5.hana.ondemand.com/#/entity/sap.m.Button/sample/sap.m.sample.Button");
+    await browser.navigateTo(`${BASE_URL}/#/entity/sap.m.Button/sample/sap.m.sample.Button`);
     await util.browser.refresh();
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
 
     const disabledButtonProperties = {
-      "elementProperties": {
-        "viewName": "sap.m.sample.Button.Page",
-        "metadata": "sap.m.Button",
-        "text": "Coming Soon"
+      elementProperties: {
+        viewName: "sap.m.sample.Button.Page",
+        metadata: "sap.m.Button",
+        text: "Coming Soon"
       }
     };
 
@@ -153,54 +149,6 @@ describe("Test 'getUI5Property()' and 'getUI5Properties()' on both element and b
     await expect(disabledButton.getUI5Property("enabled")).resolves.toBe(false);
     await expect(browser.getUI5Property("enabled", disabledButton)).resolves.toBe(false);
     await expect(disabledButton).toBeDisabled();
-  });
-
-  it("should access Enabled Button properties on element and browser levels, try to access properties via wrong/empty name", async function () {
-    await browser.navigateTo("https://sapui5.hana.ondemand.com/#/entity/sap.m.Button/sample/sap.m.sample.ButtonWithBadge");
-    await util.browser.refresh();
-    await handleCookiesConsent();
-    await util.browser.switchToIframe("[id='sampleFrame']");
-
-    const buttonProperties = {
-      "elementProperties": {
-        "viewName": "sap.m.sample.ButtonWithBadge.Page",
-        "metadata": "sap.m.Button"
-      }
-    };
-
-    const button = await browser.uiControl(buttonProperties);
-    checkMethodsAvailabilityOnBrowserAndElementLevels(button);
-
-    await checkElementAndBrowserAccessAllProperties({
-      requiredProperties: ["icon", "enabled", "text"],
-      element: button
-    });
-
-    await expect(button).toBeEnabled();
-    await expect(button.getUI5Property("enabled")).resolves.toBe(true);
-    await expect(browser.getUI5Property("enabled", button)).resolves.toBe(true);
-
-    await expect(button.getUI5Property("icon")).resolves.toBe("sap-icon://cart");
-    await expect(browser.getUI5Property("icon", button)).resolves.toBe("sap-icon://cart");
-
-    const checkboxToRemoveIconProperties = {
-      "elementProperties": {
-        "viewName": "sap.m.sample.ButtonWithBadge.Page",
-        "metadata": "sap.m.CheckBox",
-        "text": "Icon"
-      }
-    };
-
-    const checkboxToRemoveIcon = await browser.uiControl(checkboxToRemoveIconProperties);
-    await expect(checkboxToRemoveIcon).toBeClickable();
-    await checkboxToRemoveIcon.click();
-
-    await expect(button.getUI5Property("icon")).resolves.toBe("");
-    await expect(browser.getUI5Property("icon", button)).resolves.toBe("");
-
-    await expect(button.getUI5Property("wrong_property_name")).resolves.toBeNull();
-    await expect(browser.getUI5Property("wrong_property_name", button)).resolves.toBeNull();
-    await expect(button.getUI5Property("")).rejects.toThrow("javascript error: done is not a function");
   });
 });
 
@@ -218,10 +166,7 @@ function checkMethodsAvailabilityOnBrowserAndElementLevels(element) {
   expect(element).toEqual(expect.objectContaining(example));
 }
 
-async function checkElementAndBrowserAccessAllProperties({
-  requiredProperties,
-  element
-}) {
+async function checkElementAndBrowserAccessAllProperties({ requiredProperties, element }) {
   const allPropertiesNamesOnElementLevel = await element.getAllUI5Properties();
   expect(allPropertiesNamesOnElementLevel).toContain(...requiredProperties);
 

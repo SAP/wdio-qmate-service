@@ -1,9 +1,10 @@
 "use strict";
+const { BASE_URL } = require("../../../../src/reuse/constants.ts");
 const { handleCookiesConsent } = require("../../../helper/utils");
 
 describe("userInteraction - mouseOverElement", function () {
   it("Preparation", async function () {
-    await browser.navigateTo("https://sapui5.hana.ondemand.com/#/entity/sap.m.Button/sample/sap.m.sample.Button");
+    await browser.navigateTo(`${BASE_URL}/#/entity/sap.m.Button/sample/sap.m.sample.Button`);
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
   });
@@ -22,8 +23,7 @@ describe("userInteraction - mouseOverElement", function () {
   });
 
   it("Verification", async function () {
-    const script =
-      "return document.getElementsByClassName('sapMBtnInner sapMBtnHoverable sapMFocusable sapMBtnText sapMBtnAccept')[0].matches(':hover')";
+    const script = "return document.getElementsByClassName('sapMBtnInner sapMBtnHoverable sapMFocusable sapMBtnText sapMBtnAccept')[0].matches(':hover')";
     const isHover = await util.browser.executeScript(script);
     await common.assertion.expectTrue(isHover);
   });
@@ -31,7 +31,7 @@ describe("userInteraction - mouseOverElement", function () {
 
 describe("userInteraction - mouseOverElement - wrong selector", function () {
   it("Preparation", async function () {
-    await browser.navigateTo("https://sapui5.hana.ondemand.com/#/entity/sap.m.Button/sample/sap.m.sample.Button");
+    await browser.navigateTo(`${BASE_URL}/#/entity/sap.m.Button/sample/sap.m.sample.Button`);
     await handleCookiesConsent();
     await util.browser.switchToIframe("[id='sampleFrame']");
   });
@@ -46,8 +46,6 @@ describe("userInteraction - mouseOverElement - wrong selector", function () {
     };
     const index = 0;
     const timeout = 5000;
-    await expect(ui5.userInteraction.mouseOverElement(selector, index, timeout)).rejects.toThrow(
-      "Function 'mouseOverElement' failed with: No element found for selector"
-    );
+    await expect(ui5.userInteraction.mouseOverElement(selector, index, timeout)).rejects.toThrow("Function 'mouseOverElement' failed with: No element found for selector");
   });
 });
