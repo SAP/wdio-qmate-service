@@ -1,13 +1,13 @@
 const merge = require("deepmerge");
 const baseConfig = require("./base.conf.js");
-const chromeVersion = require("chromedriver/package.json").version.split(".")[0];
 
 exports.config = merge(baseConfig.config, {
   capabilities: [
     {
       browserName: "chrome",
-      browserVersion: chromeVersion,
+      browserVersion: "150",
       acceptInsecureCerts: true,
+      pageLoadStrategy: "normal",
       "goog:chromeOptions": {
         args: [
           "--output=/dev/null",
@@ -17,7 +17,6 @@ exports.config = merge(baseConfig.config, {
           "--window-size=1920,1200",
           "--whitelisted-ips",
           "--disable-dev-shm-usage",
-          "--incognito",
           "--headless",
           "--disable-gpu",
           "--disable-web-security",
