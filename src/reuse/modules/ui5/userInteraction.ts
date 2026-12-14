@@ -781,6 +781,7 @@ export class UserInteraction {
 
   private async _getActiveDialogPopups(timeout?: number): Promise<Array<Element> | undefined> {
     const vl = this.vlf.initLog(this._getActiveDialogPopups);
+    if (!(await this._getUI5Version())) return undefined;
     // Returns IDs of last opened dialog and popovers opened in it
     // Each UI5 document owns its static area, including iframe applications.
     const activePopupsIds = await util.browser.getContext().execute((): string[] | undefined => {
@@ -795,6 +796,10 @@ export class UserInteraction {
     if (!Array.isArray(activePopupsIds) || activePopupsIds.length == 0) return undefined;
     vl.log(`Found open popups with the following IDs: ${JSON.stringify(activePopupsIds)}`);
     return await Promise.all(activePopupsIds.map((p) => nonUi5.element.getById(p, timeout)));
+  }
+
+  private async _getUI5Version(): Promise<string | undefined> {
+    return await browser.execute(() => window.sap?.ui?.version);
   }
 
   private async _verifyTabSwitch(selector: any): Promise<boolean> {
