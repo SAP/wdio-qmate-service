@@ -430,6 +430,29 @@ export class UserInteraction {
     }
   }
 
+  /**
+   * @function selectByKey
+   * @memberOf ui5.userInteraction
+   * @description Selects the item with the passed key from a UI5 dropdown control.
+   * @param {Object} selector - The selector describing the element.
+   * @param {String} key - The key of the item to select.
+   * @param {Number} [index=0] - The index of the selector (in case there are more than one elements visible at the same time).
+   * @example await ui5.userInteraction.selectByKey(selector, "HT-1003");
+   */
+  async selectByKey(selector: any, key: string, index = 0) {
+    const vl = this.vlf.initLog(this.selectByKey);
+    if (key === undefined || key === null) {
+      this.ErrorHandler.logException(new Error("Please provide a key as second argument."));
+    }
+    await this.clickSelectArrow(selector, index);
+    const itemSelector = {
+      elementProperties: { key: key },
+      ancestorProperties: { metadata: "sap.m.Popover" }
+    };
+    await this.scrollToElement(itemSelector);
+    await this.click(itemSelector);
+  }
+
   async selectBox(selector: any, value: string, index = 0) {
     util.console.warn(UserInteraction.SELECT_DEPRECATION_MESSAGE);
     await this.select(selector, value, index);
