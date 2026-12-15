@@ -21,6 +21,19 @@ const mTableSelector = {
     id: "*--productsTable"
   }
 };
+const samplesTableSelector = {
+  elementProperties: {
+    viewName: "sap.ui.documentation.sdk.view.Entity",
+    metadata: "sap.m.Table",
+    id: "sdk---entity--table"
+  }
+};
+const sampleTitleSelector = {
+  elementProperties: {
+    metadata: "sap.m.Title",
+    text: "Sample: Smart Table"
+  }
+};
 
 describe("table - openItemByValues - smartTable - single value as a String", function () {
   it("Preparation", async function () {
@@ -120,5 +133,24 @@ describe("table - openItemByValues - mTable - when no arrow icon", function () {
     };
     const navigationState = await ui5.element.getPropertyValue(selector, "navigated");
     expect(navigationState).toEqual(true);
+  });
+});
+
+describe("table - openItemByValues - open by nested icon", function () {
+  it("Preparation", async function () {
+    await common.navigation.navigateToUrl(`${BASE_URL}/#/entity/sap.ui.comp.smarttable.SmartTable`);
+    await handleCookiesConsent();
+    // Block any clicks except icons to exclude ui5.table.openItemByIndex fallback
+    await util.browser.executeScript(
+      () => { document.addEventListener("click", (e) => { if (!e.target.closest(`[id*="imgNav-img"]`)) e.stopImmediatePropagation(); }, true); }
+    );
+  });
+
+  it("Execution", async function () {
+    await ui5.table.openItemByValues(samplesTableSelector, "Smart Table");
+  });
+
+  it("Verification", async function () {
+    await ui5.assertion.expectToBeVisible(sampleTitleSelector);
   });
 });

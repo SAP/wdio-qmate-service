@@ -980,7 +980,7 @@ export class Table {
         metadata: "sap.ui.core.Icon",
         src: "sap-icon://slim-arrow-right"
       },
-      parentProperties: rowSelector.elementProperties
+      ancestorProperties: rowSelector.elementProperties
     };
 
     if (await ui5.element.isVisible(rowArrowIconSelector, 0, 5000)) {
