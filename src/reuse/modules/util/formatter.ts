@@ -312,7 +312,7 @@ export class Formatter {
   private _formatTimeOffset(date: Date): string {
     const offset = date.getTimezoneOffset();
     const sign = offset < 0 ? "+" : "-";
-    const hours = Math.abs(Math.floor(offset / 60))
+    const hours = Math.floor(Math.abs(offset) / 60)
       .toString()
       .padStart(2, "0");
     const minutes = Math.abs(offset % 60)
